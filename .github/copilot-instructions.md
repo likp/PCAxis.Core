@@ -2,7 +2,7 @@
 
 ## Build and test
 
-The SDK version is pinned in `global.json`. The library targets `netstandard2.0`; its MSTest project targets `net8.0`.
+The SDK version is pinned in `global.json`. The library targets `netstandard2.0`; its MSTest project targets `net10.0`.
 
 ```sh
 dotnet restore PCAxis.Core.sln
@@ -10,14 +10,14 @@ dotnet build PCAxis.Core.sln --no-restore --configuration Debug
 dotnet build PCAxis.Core.sln --no-restore --configuration Release
 ```
 
-Run the test application and a single test with:
+Run the test suite and a single test with:
 
 ```sh
-dotnet run --project PCAxis.Core.Tests/PCAxis.Core.Tests.csproj
-dotnet run --project PCAxis.Core.Tests/PCAxis.Core.Tests.csproj -- --filter "FullyQualifiedName~PXFileParserTests.GetEncoding_ShouldReadAliasFile"
+dotnet test --solution PCAxis.Core.sln
+dotnet test --project PCAxis.Core.Tests/PCAxis.Core.Tests.csproj --filter "FullyQualifiedName~PXFileParserTests.GetEncoding_ShouldReadAliasFile"
 ```
 
-The GitHub Actions build workflow uses `dotnet test --verbosity normal`. The test project enables Microsoft.Testing.Platform; with the pinned .NET 10 SDK, `dotnet test` currently reports that its VSTest target is unsupported because `global.json` does not opt into the MTP test runner. Use `dotnet run` for local test runs unless that configuration is updated.
+`global.json` selects the Microsoft.Testing.Platform runner for `dotnet test`; specify projects with `--project` and solutions with `--solution`. CI runs the tests in both Debug and Release configurations.
 
 ## Architecture
 
