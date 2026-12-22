@@ -21,7 +21,10 @@ dotnet test --project PCAxis.Core.Tests/PCAxis.Core.Tests.csproj --filter "Fully
 
 ## Architecture
 
-- `PCAxis.Core` is the Visual Basic library. `PCAxis.Core.Tests` is the C# MSTest project and the only test project included in `PCAxis.Core.sln`.
+- The active `PCAxis.Core` library is implemented in C# at `PCAxis.Core.CSharp/PCAxis.Core.csproj`. It targets `netstandard2.0`, retains the `PCAxis.Core` assembly/package identity, and is the implementation built and tested by `PCAxis.Core.sln`.
+- The original Visual Basic project at `PCAxis.Core/PCAxis.Core.vbproj` is retained as a compatibility reference. It is intentionally excluded from the solution and package workflow; build it directly only when validating against the frozen baseline.
+- `PCAxis.Core.Tests` is the C# MSTest project. It references the C# implementation by default; set `PCAxisCoreLanguage=VisualBasic` to run the same characterization tests against the VB baseline.
+- The C# port uses `PCAxis.Core.MetadataRewriter` after build to restore CLR metadata that C# cannot express directly, including named parameterized properties. `PCAxis.Paxiom.Value.ValueString` is the one approved API deviation from the VB baseline; the C# type remains `PCAxis.Paxiom.Value`.
 - `PCAxis.Paxiom.PXModel` is the central statistical-table model. It combines metadata (`PXMeta`) and data (`PXData`); `PXData` delegates matrix access to an `IDataStorage` implementation, choosing memory or file-backed storage.
 - Parsing is separated from model construction: parsers implement `IPXModelParser` and report metadata/data through handlers; builders consume a parser (created through a factory) to populate a model. `PXFileParser` and `PXFileBuilder` are the PX-file implementations.
 - Serialization is a separate boundary: format-specific serializers implement `IPXModelStreamSerializer` and support writing to a stream or path.
@@ -30,8 +33,8 @@ dotnet test --project PCAxis.Core.Tests/PCAxis.Core.Tests.csproj --filter "Fully
 
 ## Repository-specific conventions
 
-- The library project has an empty `RootNamespace`; keep explicit VB `Namespace` declarations aligned with the existing namespaces rather than relying on a project-level namespace prefix.
-- Add parser, builder, storage, serializer, and operation contracts in `PCAxis.Core/Interfaces` when a new implementation boundary is needed, and implement them with VB's `Implements` clauses.
+- The library project has an empty `RootNamespace`; preserve explicit namespaces and do not rely on a project-level namespace prefix.
+- Add parser, builder, storage, serializer, and operation contracts in the library's `Interfaces` directory when a new implementation boundary is needed.
 - Keep each operation's request/description type alongside its operation in `PCAxis.Core/Operations`; check existing operation/description pairs before introducing a new pattern.
 - Tests use MSTest `[TestClass]` / `[TestMethod]` attributes. Test fixture files are copied to the output directory; resolve them from `AppContext.BaseDirectory` rather than assuming the process working directory.
 - `MSTestSettings.cs` enables method-level parallelization, so avoid sharing mutable test state across methods.

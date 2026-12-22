@@ -38,4 +38,4 @@ jobs:
         run: dotnet build --no-restore --configuration ${{ matrix.configuration }}
 
       - name: Execute unit tests
-        run: dotnet test --configuration ${{ matrix.configuration }} --verbosity normal
+        run: dotnet test --solution PCAxis.Core.sln --configuration ${{ matrix.configuration }} --verbosity normal
